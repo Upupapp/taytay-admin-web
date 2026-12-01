@@ -1,4 +1,5 @@
 import {
+  AGE_BANDS,
   ASSISTANCE_STATUS_CATALOG,
   DASHBOARD_PERIODS,
   PERMISSIONS,
@@ -6,6 +7,7 @@ import {
   centavos,
   sortAttention,
   type AccountVerificationStatus,
+  type AgeBandCount,
   type AssistanceRequestStatus,
   type AttentionKind,
   type AttentionSeverity,
@@ -38,7 +40,7 @@ import { date, dateTime, field, flag, id, int, oneOf, str } from './wire';
  * | `generated_at`                            | `generatedAt`                           | nothing is shown                      |
  * | `applied_filter{barangay_id,category,…}`  | `appliedFilter`, the barangay joined    | nothing is shown                      |
  * | `attention[]{kind,…,permission,basis}`    | `attention`, re-sorted                  | nothing is shown                      |
- * | `requests{open,awaiting_approval,by_*}`   | `openRequests`, `awaitingApproval`, …   | nothing is shown                      |
+ * | `requests{open,filed_in_period,…,by_*}`   | `openRequests`, `filedInPeriod`, …      | nothing is shown                      |
  * | `requests.received_by_week[]{week_start,count}` | `requestsReceivedByWeek`          | nothing is shown                      |
  * | `payouts.handed_over_by_day[]{date,count}` | `payouts.handedOverByDay`              | nothing is shown                      |
  * | `payouts.handed_over_by_week[]`, `average_days_to_hand_over` | `handedOverByWeek`, `averageDaysToHandOver` (`null` kept) | nothing is shown |
@@ -105,6 +107,7 @@ export function toDashboardSummary(
   const residentAppWire = field(wire, 'resident_app');
 
   const openRequests = count(field(requests, 'open'));
+  const filedInPeriod = count(field(requests, 'filed_in_period'));
   const awaitingApproval = count(field(requests, 'awaiting_approval'));
   const requestsByStatus = whole(field(requests, 'by_status'), statusCountOf);
   const requestsByBarangay = whole(field(requests, 'by_barangay'), (row) =>
@@ -123,6 +126,7 @@ export function toDashboardSummary(
     appliedFilter === null ||
     attention === null ||
     openRequests === null ||
+    filedInPeriod === null ||
     awaitingApproval === null ||
     requestsByStatus === null ||
     requestsByBarangay === null ||
@@ -141,6 +145,7 @@ export function toDashboardSummary(
     appliedFilter,
     attention: sortAttention(attention),
     openRequests,
+    filedInPeriod,
     awaitingApproval,
     requestsByStatus,
     requestsByBarangay,
@@ -262,6 +267,7 @@ function payoutsOf(value: unknown): DashboardPayouts | undefined {
   const released = count(field(value, 'released_amount_centavos'));
   const goodsReleasedInPeriod = count(field(value, 'goods_released'));
   const residentsServedInPeriod = count(field(value, 'residents_served'));
+  const residentsServedByAge = ageBandsOf(field(value, 'residents_served_by_age'));
   const disbursedByCategory = whole(field(value, 'by_category'), categoryTotalOf);
   const handedOverByDay = whole(field(value, 'handed_over_by_day'), dayCountOf);
   const handedOverByWeek = whole(field(value, 'handed_over_by_week'), weekCountOf);
@@ -272,6 +278,7 @@ function payoutsOf(value: unknown): DashboardPayouts | undefined {
     released === null ||
     goodsReleasedInPeriod === null ||
     residentsServedInPeriod === null ||
+    residentsServedByAge === null ||
     disbursedByCategory === null ||
     handedOverByDay === null ||
     handedOverByWeek === null ||
@@ -283,6 +290,7 @@ function payoutsOf(value: unknown): DashboardPayouts | undefined {
   return {
     scheduledPayouts,
     residentsServedInPeriod,
+    residentsServedByAge,
     disbursedInPeriod: centavos(released),
     goodsReleasedInPeriod,
     disbursedByCategory,
@@ -290,6 +298,23 @@ function payoutsOf(value: unknown): DashboardPayouts | undefined {
     handedOverByWeek,
     averageDaysToHandOver,
   };
+}
+
+/**
+ * The three bands, in order and every one present, or nothing: a band missing or out of place would
+ * draw a chart that silently drops a group of people (DL-298).
+ */
+function ageBandsOf(value: unknown): readonly AgeBandCount[] | null {
+  const rows = whole(value, (row) => {
+    const band = AGE_BANDS.find((known) => known === str(field(row, 'band')));
+    const n = count(field(row, 'count'));
+    return band === undefined || n === null ? null : { band, count: n };
+  });
+  return rows !== null &&
+    rows.length === AGE_BANDS.length &&
+    rows.every((row, index) => row.band === AGE_BANDS[index])
+    ? rows
+    : null;
 }
 
 function weekCountOf(value: unknown): WeekCount | null {

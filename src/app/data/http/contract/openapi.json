@@ -25283,6 +25283,7 @@
         "additionalProperties": false,
         "required": [
           "open",
+          "filed_in_period",
           "awaiting_approval",
           "by_status",
           "by_barangay",
@@ -25323,6 +25324,11 @@
             "type": "integer",
             "minimum": 0,
             "description": "Filed requests not in a terminal status."
+          },
+          "filed_in_period": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Requests filed (submitted_at) within the period, whatever their status now: the applications the office received. Honours period, barangay_id, category and the reader's scope. Requests, not people: not suppressed."
           },
           "awaiting_approval": {
             "type": "integer",
@@ -25409,6 +25415,7 @@
           "released_amount_centavos",
           "goods_released",
           "residents_served",
+          "residents_served_by_age",
           "by_category",
           "handed_over_by_day",
           "handed_over_by_week",
@@ -25452,6 +25459,21 @@
             "type": "integer",
             "minimum": 0,
             "description": "Distinct people a release was handed to in the period."
+          },
+          "residents_served_by_age": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "description": "The residents_served people by their age on the Asia/Manila day of their latest handover in the period: 0-17, 18-59 and 60+ (a senior citizen, RA 9994), in that order, every band present (a zero is a zero). Honours period, barangay_id and category. Sums to residents_served.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["band", "count"],
+              "properties": {
+                "band": { "type": "string", "enum": ["0-17", "18-59", "60+"] },
+                "count": { "type": "integer", "minimum": 0 }
+              }
+            }
           },
           "by_category": {
             "type": "array",

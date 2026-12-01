@@ -860,3 +860,65 @@ describe('Dashboard — every figure opens what it counts (DL-273)', () => {
     expect(element.querySelectorAll('app-dashboard-outcomes a')).toHaveLength(1);
   });
 });
+
+/* ── Assistance at a glance (DL-298) ──────────────────────────────────────── */
+
+describe('Dashboard — assistance at a glance (DL-298)', () => {
+  const band = (fixture: ComponentFixture<DashboardPage>) =>
+    html(fixture).querySelector('app-dashboard-assistance');
+
+  it('shows applications, people served, releases and seniors, then by programme and by age', async () => {
+    const element = band(await setUp('mswdo-head'));
+    const names = [...(element?.querySelectorAll('.kpi-strip__name') ?? [])].map((node) =>
+      (node.textContent ?? '').trim(),
+    );
+    expect(names.slice(0, 4)).toEqual([
+      'Applications received',
+      'People served',
+      'Releases handed over',
+      'Senior citizens served',
+    ]);
+    const captions = [...(element?.querySelectorAll('.chart__caption-title') ?? [])].map((node) =>
+      (node.textContent ?? '').trim(),
+    );
+    expect(captions).toEqual(['Assistance by programme', 'People served by age']);
+    // Three age bands always, youngest first: a band nobody fell in is a zero, not a gap.
+    const ages = [...(element?.querySelectorAll('.chart__label') ?? [])]
+      .map((node) => (node.textContent ?? '').trim())
+      .filter((label) => label.includes('–') || label.includes('60 and over'));
+    expect(ages).toEqual(['Children, 0–17', 'Adults, 18–59', 'Senior citizens, 60 and over']);
+  });
+
+  it('puts every filed request in exactly one stage', async () => {
+    const fixture = await setUp('mswdo-head');
+    const element = band(fixture);
+    const stageStrip = element?.querySelectorAll('app-figure-tiles')[1];
+    const values = [...(stageStrip?.querySelectorAll('.kpi-strip__value') ?? [])].map((node) =>
+      Number((node.textContent ?? '').replace(/,/g, '')),
+    );
+    expect(values).toHaveLength(5);
+    // The stages are the requests by status, regrouped: the two always add up to the same.
+    const byStatus = [
+      ...html(fixture).querySelectorAll('.panels > .panel:first-child td.chart__value'),
+    ].map((node) => Number((node.textContent ?? '').replace(/,/g, '')));
+    const sum = (list: readonly number[]) => list.reduce((total, n) => total + n, 0);
+    expect(sum(values)).toBe(sum(byStatus));
+    expect(values.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
+  });
+
+  it('leaves the payout figures out for a reader the release list refuses, never zero', async () => {
+    const element = band(await setUp('intake-officer'));
+    const names = [...(element?.querySelectorAll('.kpi-strip__name') ?? [])].map((node) =>
+      (node.textContent ?? '').trim(),
+    );
+    expect(names).toContain('Applications received');
+    expect(names).not.toContain('People served');
+    expect(element?.querySelector('.assist__charts')).toBeNull();
+  });
+
+  it('opens the releases a programme row counted', async () => {
+    const element = band(await setUp('mswdo-head'));
+    const link = element?.querySelector<HTMLAnchorElement>('.assist__charts a.chart__link');
+    expect(link?.getAttribute('href')).toMatch(/^\/releases\?.*group=handed-over.*category=/);
+  });
+});

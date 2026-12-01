@@ -93,6 +93,7 @@ describe('the dashboard over the API (DL-182)', () => {
 
     expect(summary.appliedFilter).toEqual({ period: 'last-30-days' });
     expect(summary.openRequests).toBe(3);
+    expect(summary.filedInPeriod).toBe(3);
     expect(summary.awaitingApproval).toBe(1);
     expect(summary.requestsByBarangay).toEqual([
       { barangayId: SAN_JUAN, count: 2 },
@@ -107,6 +108,11 @@ describe('the dashboard over the API (DL-182)', () => {
     expect(summary.payouts?.disbursedInPeriod).toEqual({ centavos: 373_457, currency: 'PHP' });
     expect(summary.payouts?.goodsReleasedInPeriod).toBe(1);
     expect(summary.payouts?.residentsServedInPeriod).toBe(3);
+    expect(summary.payouts?.residentsServedByAge).toEqual([
+      { band: '0-17', count: 0 },
+      { band: '18-59', count: 2 },
+      { band: '60+', count: 1 },
+    ]);
     expect(summary.payouts?.disbursedByCategory).toContainEqual({
       category: 'food-and-relief',
       amount: { centavos: 0, currency: 'PHP' },
@@ -187,7 +193,13 @@ describe('the dashboard over the API (DL-182)', () => {
       waiting.status = 'lost';
     }
 
-    for (const answer of [unplaced, bare, valued, unknown]) {
+    // The age bands out of order, or one missing, would drop a group of people (DL-298).
+    const shuffled = structuredClone(OFFICE_DASHBOARD);
+    shuffled.data.payouts.residents_served_by_age.reverse();
+    const banded = structuredClone(OFFICE_DASHBOARD);
+    banded.data.payouts.residents_served_by_age.pop();
+
+    for (const answer of [unplaced, bare, valued, unknown, shuffled, banded]) {
       const read = firstValueFrom(dashboard.summary({}));
       // The barangay join is read once per adapter.
       if (answer === unplaced) {

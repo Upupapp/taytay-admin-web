@@ -1,0 +1,59 @@
+/* "Assistance at a glance" (DL-298): a heading on the page wash, then its parts each their own
+   panel — the figure strip, two breakdowns side by side, and the stages strip — so no card sits
+   inside another. */
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.assist__head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-inline: var(--space-1);
+}
+
+.assist__title,
+.assist__subtitle {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-title);
+}
+
+.assist__title {
+  font-size: var(--fs-title-md);
+}
+
+.assist__subtitle {
+  font-size: var(--fs-title-sm);
+}
+
+.assist__lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+/* Two breakdowns of one height, side by side; one above the other on a narrow screen. */
+.assist__charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.assist__panel {
+  min-inline-size: 0;
+  padding: 20px;
+  border-radius: var(--r-panel);
+}
+
+.assist__stages {
+  display: grid;
+  gap: var(--space-3);
+  /* A sub-section, so it stands as far from the charts as the charts from the figures above. */
+  margin-block-start: var(--space-3);
+}

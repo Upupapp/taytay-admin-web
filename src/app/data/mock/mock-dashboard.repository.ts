@@ -3,6 +3,8 @@ import type { Observable } from 'rxjs';
 
 import {
   ACCESS_CONTEXT,
+  AGE_BANDS,
+  ageInYears,
   asIsoDateTime,
   isTerminalAssistanceStatus,
   isWithinBarangayScope,
@@ -11,6 +13,8 @@ import {
   sumMoney,
   userHasPermission,
   type AccountVerificationStatus,
+  type AgeBand,
+  type AgeBandCount,
   type AssistanceRequest,
   type AssistanceRequestStatus,
   type AttentionSignal,
@@ -37,6 +41,7 @@ import {
 import { MOCK_ASSISTANCE_REQUESTS } from './seed/assistance-requests.seed';
 import { MOCK_APP_ACCOUNTS } from './seed/app-accounts.seed';
 import { MOCK_DISBURSEMENTS } from './seed/releases.seed';
+import { MOCK_RESIDENTS } from './seed/residents.seed';
 import { MOCK_PROGRAMS } from './seed/programs.seed';
 import { MOCK_REFERRALS } from './seed/referrals.seed';
 import { MOCK_VERIFICATION_REQUESTS } from './seed/verification-requests.seed';
@@ -144,6 +149,7 @@ export class MockDashboardRepository implements DashboardRepository {
       attention: sortAttention(buildAttention(requests, payouts, unansweredReferrals)),
 
       openRequests: requests.filter((r) => !isTerminalAssistanceStatus(r.status)).length,
+      filedInPeriod: requests.filter((r) => withinPeriod(r.submittedAt, since)).length,
       awaitingApproval: countByStatus(requests, 'endorsed'),
       requestsByStatus: byStatus(requests),
       requestsByBarangay: byBarangay(requests),
@@ -175,6 +181,7 @@ function payoutsOf(
   return {
     scheduledPayouts: releases.filter((d) => d.status === 'scheduled').length,
     residentsServedInPeriod: new Set(released.map((d) => d.residentId)).size,
+    residentsServedByAge: servedByAge(released),
     // Goods reached families too, but carry no peso figure. Left out of the
     // money total rather than counted as zero, and counted beside it (`DL-93`).
     disbursedInPeriod: sumMoney(moneyOf(released)),
@@ -191,6 +198,31 @@ function payoutsOf(
     ),
     averageDaysToHandOver: averageDaysToHandOver(released, requests),
   };
+}
+
+/**
+ * The people served, each once, by their age on the day of their latest handover — the API's rule
+ * (DL-298). A person the seed cannot place is of working age, so the bands still add up.
+ */
+function servedByAge(released: readonly Release[]): readonly AgeBandCount[] {
+  const latest = new Map<string, Release>();
+  for (const release of released) {
+    const held = latest.get(release.residentId);
+    if (held === undefined || (release.releasedAt ?? '') > (held.releasedAt ?? '')) {
+      latest.set(release.residentId, release);
+    }
+  }
+  const counts = new Map<AgeBand, number>(AGE_BANDS.map((band) => [band, 0]));
+  for (const release of latest.values()) {
+    const birthDate = MOCK_RESIDENTS.find(
+      (resident) => resident.id === release.residentId,
+    )?.birthDate;
+    const on = release.releasedAt === null ? new Date() : new Date(release.releasedAt);
+    const years = birthDate === undefined ? 30 : ageInYears(birthDate, on);
+    const band: AgeBand = years < 18 ? '0-17' : years < 60 ? '18-59' : '60+';
+    counts.set(band, (counts.get(band) ?? 0) + 1);
+  }
+  return AGE_BANDS.map((band) => ({ band, count: counts.get(band) ?? 0 }));
 }
 
 /** The summary report's rule: filing to handing over, averaged, one decimal; imports left out. */

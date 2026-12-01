@@ -20,6 +20,7 @@
     ],
     "requests": {
       "open": 3,
+      "filed_in_period": 3,
       "awaiting_approval": 1,
       "by_status": [
         { "status": "submitted", "count": 2 },
@@ -72,6 +73,11 @@
       "released_amount_centavos": 373457,
       "goods_released": 1,
       "residents_served": 3,
+      "residents_served_by_age": [
+        { "band": "0-17", "count": 0 },
+        { "band": "18-59", "count": 2 },
+        { "band": "60+", "count": 1 }
+      ],
       "handed_over_by_week": [
         { "week_start": "2026-09-14", "count": 0 },
         { "week_start": "2026-09-21", "count": 0 },

@@ -975,6 +975,33 @@ a.kpi-strip__cell:is(:hover, :focus-visible) .kpi-strip__tile {
   }
 }
 
+/* `.kpi-strip--pairs`: on a phone, two figures a row rather than one, for a page that shows many
+   (the dashboard's assistance band, DL-298). An odd last figure takes the whole row, so the grid
+   ends square; each label's dot sits beside its first line, and `--two-line` holds every label at
+   two lines so the figures under a pair line up when only one of them wraps. */
+@media (width <= 700px) {
+  .kpi-strip.kpi-strip--pairs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-strip--pairs > .kpi-strip__cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .kpi-strip--pairs .kpi-strip__label {
+    align-items: flex-start;
+  }
+
+  /* Only where a pair's labels wrap unevenly; one-line labels would be left a blank line. */
+  .kpi-strip--pairs.kpi-strip--two-line .kpi-strip__label {
+    min-block-size: calc(2lh + 4px);
+  }
+
+  .kpi-strip--pairs .kpi-strip__dot {
+    margin-block-start: calc((1lh - 10px) / 2);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kpi-strip__cell {
     transition: none;

@@ -36,6 +36,7 @@ import { Icon } from '@shared/ui/icon/icon';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { PesoPipe } from '@shared/pipes/peso.pipe';
 
+import { DashboardAssistance } from './dashboard-assistance';
 import { DashboardAttention, type AttentionCard, type AttentionGroup } from './dashboard-attention';
 import { DashboardActivity, DashboardOutcomes, DashboardWaiting } from './dashboard-health';
 import { DASHBOARD_HEALTH_COPY } from './dashboard-health.copy';
@@ -84,6 +85,7 @@ export const DASHBOARD_TOPICS: readonly LiveTopic[] = [
   selector: 'app-dashboard-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DashboardAssistance,
     DashboardHandover,
     DashboardRequestsTrend,
     AsyncContent,

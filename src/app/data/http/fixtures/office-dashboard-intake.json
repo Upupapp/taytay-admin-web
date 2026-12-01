@@ -17,6 +17,7 @@
     ],
     "requests": {
       "open": 1,
+      "filed_in_period": 3,
       "awaiting_approval": 0,
       "by_status": [{ "status": "submitted", "count": 1 }],
       "by_barangay": [{ "barangay_id": "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c01", "count": 1 }],

@@ -139,6 +139,18 @@ export interface CategoryTotal {
 /* ── Payouts ──────────────────────────────────────────────────────────────── */
 
 /**
+ * The three age bands the office plans by (DL-298): a minor, of working age, and a senior citizen
+ * (RA 9994, 60 and over). A person's age is taken on the day of their latest handover.
+ */
+export type AgeBand = '0-17' | '18-59' | '60+';
+export const AGE_BANDS: readonly AgeBand[] = ['0-17', '18-59', '60+'];
+
+export interface AgeBandCount {
+  readonly band: AgeBand;
+  readonly count: number;
+}
+
+/**
  * What was scheduled and handed over, under the filter.
  *
  * Held apart from the request figures because not every reader of the dashboard may read the
@@ -150,6 +162,11 @@ export interface DashboardPayouts {
   readonly scheduledPayouts: number;
   /** Everybody handed money **or** goods in the period — not the people the money went to. */
   readonly residentsServedInPeriod: number;
+  /**
+   * The same people by age band, every band present and in order; they add up to
+   * `residentsServedInPeriod` (DL-298).
+   */
+  readonly residentsServedByAge: readonly AgeBandCount[];
   /**
    * Renamed from `disbursedThisMonth` in TAB 06. The old name was inaccurate:
    * it summed every released release regardless of date, so the label
@@ -290,6 +307,8 @@ export interface DashboardSummary {
 
   /** Filed requests: a draft is somebody's unfinished form, and is not counted. */
   readonly openRequests: number;
+  /** Requests filed in the period, whatever their status now: the applications received (DL-298). */
+  readonly filedInPeriod: number;
   readonly awaitingApproval: number;
   readonly requestsByStatus: readonly StatusCount[];
   /**

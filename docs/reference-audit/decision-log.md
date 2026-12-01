@@ -12659,3 +12659,31 @@ layout that heading is now drawn at the end of the label column's heading, over 
 names, and the real heading cell is visually hidden like the value cells (`aria-hidden` copy, so a
 screen reader reads each heading once). The bars and figures now end on the card's own edge. A long
 figure ("₱345,000.00 and 2 releases of goods") wraps on itself rather than squeezing its label.
+
+### DL-298 — "Assistance at a glance": applications, people served, by programme, by age, by stage (2026-12-01)
+
+**Decision.** The owner asked for the dashboard's assistance side to carry what an MSWDO overview
+shows — applications received, people served, assistance by programme, people served by age, and
+applications by stage — designed as the console is. A band, "Assistance at a glance", now sits under
+the headline figures (`DashboardAssistance`, its own stylesheet):
+
+- **A figure strip** (the shared `app-figure-tiles`, `DL-253`): Applications received (requests filed
+  in the period, whatever their status now), People served, Releases handed over (money and goods
+  counted, never valued, `DL-93`) and Senior citizens served (the 60-and-over band, RA 9994).
+- **Assistance by programme**: releases handed over per programme type, money and goods alike; each
+  row opens the handed-over releases it counted (`DL-273`).
+- **People served by age**: 0–17, 18–59, 60 and over — each person once, by age on the day of their
+  latest handover; every band always present, so a zero is a zero.
+- **Applications by stage**: every filed request in exactly one of Under review, Returned, Approved,
+  Released, Closed — a regrouping of the requests by status, so the two always add up the same. A
+  stage spans several statuses and the request list filters by one, so the stages are not links;
+  Requests by status, below, opens each list.
+
+The two new API figures are backend ADR 0020 (`requests.filed_in_period`,
+`payouts.residents_served_by_age`); the mapper refuses a summary without them, and refuses age bands
+missing or out of order. The payout figures are left out for a reader the release list refuses,
+never zeroed (`DL-182`). The mock-up's "Cash released", "Awaiting release", filters and "Export
+report" were already on the dashboard (Money released, Scheduled payouts, the filter bar, Download
+report), so they are not repeated. On a phone the band's strips pair their figures two to a row
+rather than the shared strip's one, because nine stacked figures ran the band past 2,000px.
+Reviewed in a browser at 1440, 1280 and 390, light and dark, before release.
