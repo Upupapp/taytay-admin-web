@@ -1,4 +1,4 @@
-import type { AgeBand, DashboardPeriod } from '@domain/index';
+import type { AgeBand, AssistanceStage, DashboardPeriod } from '@domain/index';
 
 const IN_PERIOD: Readonly<Record<DashboardPeriod, string>> = {
   'all-time': 'since the first record',
@@ -51,17 +51,15 @@ export const DASHBOARD_ASSISTANCE_COPY = {
 
   stagesHeading: 'Applications by stage',
   stagesLead:
-    'Where every filed request stands now, whatever the period. Requests by status, below, opens each list.',
+    'Where every filed request stands now, whatever the period. Select a stage to open its requests.',
+  stageLink: (stage: string) => `Open the requests ${stage.toLowerCase()}`,
   stagesLabel: 'Applications by stage',
-  // One word or two, so every stage's name fits one line and the figures under them line up.
-  stages: {
-    review: {
-      label: 'Under review',
-      hint: 'Submitted, in intake review, in assessment or endorsed.',
-    },
-    returned: { label: 'Returned', hint: 'Sent back to the applicant for more.' },
-    approved: { label: 'Approved', hint: 'Approved, or scheduled for a payout.' },
-    released: { label: 'Released', hint: 'Handed over or completed.' },
-    closed: { label: 'Closed', hint: 'Rejected, cancelled or expired: nothing released.' },
-  },
+  // The stages' names are the domain's (ASSISTANCE_STAGE_LABELS); what each holds is said here.
+  stageHints: {
+    review: 'Submitted, in intake review, in assessment or endorsed.',
+    returned: 'Sent back to the applicant for more.',
+    approved: 'Approved, or scheduled for a payout.',
+    released: 'Handed over or completed.',
+    closed: 'Rejected, cancelled or expired: nothing released.',
+  } satisfies Record<AssistanceStage, string>,
 } as const;

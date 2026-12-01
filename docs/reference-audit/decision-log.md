@@ -12687,3 +12687,15 @@ report" were already on the dashboard (Money released, Scheduled payouts, the fi
 report), so they are not repeated. On a phone the band's strips pair their figures two to a row
 rather than the shared strip's one, because nine stacked figures ran the band past 2,000px.
 Reviewed in a browser at 1440, 1280 and 390, light and dark, before release.
+
+### DL-299 — A stage opens the requests it counted (2026-12-01)
+
+**Decision.** The owner asked for "Applications by stage" (`DL-298`) to open its requests. A stage is
+several statuses and the request list filtered by one, so the API's list now takes `statuses`, a
+comma-separated list of filed statuses (backend `a576ebc`; never `draft`, and not with `status`).
+The five stages are defined once, in the domain (`ASSISTANCE_STAGES`, `stageOf`,
+`ASSISTANCE_STAGE_LABELS`), and read by the dashboard's counts, its links and the request list, so
+a stage's figure and the list it opens cannot disagree. The request list reads `?stage=` and shows
+it in its Status filter, under a "Stage" group above the statuses; a stage and a status are one
+choice, so picking either lets the other go, and a single status in the address wins over a stage.
+Each stage figure on the dashboard is now a link under the board's filter (`DL-273`).

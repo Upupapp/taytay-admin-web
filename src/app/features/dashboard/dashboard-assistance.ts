@@ -1,36 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import {
+  ASSISTANCE_STAGE_LABELS,
+  ASSISTANCE_STAGE_ORDER,
   PROGRAM_CATEGORY_LABELS,
-  type AssistanceRequestStatus,
+  stageOf,
+  type AssistanceStage,
   type DashboardSummary,
 } from '@domain/index';
 import { ChartTable, type ChartRow } from '@shared/ui/chart-table/chart-table';
 import { FigureTiles, type FigureTile } from '@shared/ui/figure-tiles/figure-tiles';
 
 import { DASHBOARD_ASSISTANCE_COPY } from './dashboard-assistance.copy';
-import { categoryDrillDown } from './dashboard-drill-down';
+import { categoryDrillDown, stageDrillDown } from './dashboard-drill-down';
 
-type Stage = keyof typeof DASHBOARD_ASSISTANCE_COPY.stages;
-
-/**
- * Every filed status in exactly one stage, so the stages add up to the requests by status. A draft
- * is somebody's unfinished form and is never counted (the API does not send it).
- */
-const STAGE_OF: Readonly<Record<Exclude<AssistanceRequestStatus, 'draft'>, Stage>> = {
-  submitted: 'review',
-  'intake-review': 'review',
-  assessment: 'review',
-  endorsed: 'review',
-  returned: 'returned',
-  approved: 'approved',
-  scheduled: 'approved',
-  released: 'released',
-  completed: 'released',
-  rejected: 'closed',
-  cancelled: 'closed',
-  expired: 'closed',
-};
+type Stage = AssistanceStage;
 
 const STAGE_DOTS: Readonly<Record<Stage, FigureTile['dot']>> = {
   review: 'gold',
@@ -182,18 +166,28 @@ export class DashboardAssistance {
   );
 
   protected readonly stages = computed<readonly FigureTile[]>(() => {
+    const summary = this.summary();
     const totals = new Map<Stage, number>();
-    for (const row of this.summary().requestsByStatus) {
-      if (row.status === 'draft') continue;
-      const stage = STAGE_OF[row.status];
-      totals.set(stage, (totals.get(stage) ?? 0) + row.count);
+    for (const row of summary.requestsByStatus) {
+      const stage = stageOf(row.status);
+      if (stage !== null) totals.set(stage, (totals.get(stage) ?? 0) + row.count);
     }
-    return (Object.keys(this.copy.stages) as Stage[]).map((stage) => ({
-      key: stage,
-      label: this.copy.stages[stage].label,
-      value: count(totals.get(stage) ?? 0),
-      hint: this.copy.stages[stage].hint,
-      dot: STAGE_DOTS[stage],
-    }));
+    return ASSISTANCE_STAGE_ORDER.map((stage) => {
+      const drill = stageDrillDown(summary.appliedFilter, stage);
+      return {
+        key: stage,
+        label: ASSISTANCE_STAGE_LABELS[stage],
+        value: count(totals.get(stage) ?? 0),
+        hint: this.copy.stageHints[stage],
+        dot: STAGE_DOTS[stage],
+        // Each stage opens the requests it counted, under the board's filter (DL-299).
+        link: {
+          kind: 'route' as const,
+          route: drill.route,
+          queryParams: drill.queryParams,
+          says: this.copy.stageLink(ASSISTANCE_STAGE_LABELS[stage]),
+        },
+      };
+    });
   });
 }

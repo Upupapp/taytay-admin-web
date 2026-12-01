@@ -36,6 +36,8 @@ export const REQUESTS_COPY = {
     order: 'Newest filing first.',
     status: 'Status',
     allStatuses: 'Any status',
+    stageGroup: 'Stage',
+    statusGroup: 'Status',
     openOnly: 'Open requests only',
     barangay: 'Barangay',
     anyBarangay: 'Any barangay',

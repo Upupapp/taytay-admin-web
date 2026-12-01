@@ -2,9 +2,9 @@
   "$comment": "Provenance for openapi.json. Written by tools/vendor-openapi.mjs — do not edit by hand. check:contract-drift recomputes the sha256 and the operation count on every build.",
   "artefact": "openapi/openapi.json",
   "repository": "Upupapp/taytay-backend",
-  "commit": "4e57ae6402f54f604f7e8a797e5462ff84549b57",
-  "commitShort": "4e57ae6",
-  "sha256": "0bf18638cc9e3ad0fba6e8a8c1adaac13978e538c2eb8a88e2bbe42ead1b6a3e",
+  "commit": "a576ebcfa4e463176b0245f5ccf672a0f485db17",
+  "commitShort": "a576ebc",
+  "sha256": "d6f69905982549ff3b3ab3d92b520f196a55d4f610ce0458dfa72f75a2189c68",
   "operationCount": 334,
   "openapi": "3.1.0",
   "vendoredOn": "2026-12-01"

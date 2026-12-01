@@ -18,6 +18,7 @@ import type { SessionRefresher } from '@core/auth/session-refresher';
 import { isApiFailure, isNotFound, readApiError } from '@core/http/api-failure';
 import type { ChangeFeed, ChangeFeedEvent } from '@core/live/change-feed';
 import {
+  ASSISTANCE_STAGES,
   AppConfigRefusedError,
   ArchiveRefusedError,
   DIGITAL_ID_SEARCH_MIN_LENGTH,
@@ -3046,6 +3047,9 @@ export class HttpAssistanceRequestRepository implements AssistanceRequestReposit
           .cursorPage(API_ENDPOINTS.officeAssistanceRequests, page, {
             q: search === '' ? undefined : search,
             status: filter.status,
+            // A stage is several statuses, sent as one list, as the server counts it (DL-299).
+            statuses:
+              filter.stage === undefined ? undefined : ASSISTANCE_STAGES[filter.stage].join(','),
             program_id: filter.programId,
             barangay_id: barangayId,
             // The requests about one person — what a case may name (`DL-179`).

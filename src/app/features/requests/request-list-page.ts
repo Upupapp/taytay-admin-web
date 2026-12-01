@@ -17,6 +17,8 @@ import { PermissionService } from '@core/access/permission.service';
 import type { LiveTopic } from '@core/live/change-feed';
 import { LiveUpdates } from '@core/live/live-updates';
 import {
+  ASSISTANCE_STAGE_LABELS,
+  ASSISTANCE_STAGE_ORDER,
   ASSISTANCE_REQUEST_REPOSITORY,
   ASSISTANCE_STATUS_CATALOG,
   asId,
@@ -31,6 +33,7 @@ import {
   type ProgramCategory,
   type SocialWorker,
   type StaffUserId,
+  type AssistanceStage,
 } from '@domain/index';
 import { INTAKE_COPY } from '@shared/intake/intake.copy';
 import { SEARCH_DEBOUNCE_MS } from '@shared/state/debounced';
@@ -163,6 +166,8 @@ export class RequestListPage {
   protected readonly copy = REQUESTS_COPY.list;
   protected readonly statusCatalog = ASSISTANCE_STATUS_CATALOG;
   protected readonly statuses = STATUSES;
+  protected readonly stages = ASSISTANCE_STAGE_ORDER;
+  protected readonly stageLabels = ASSISTANCE_STAGE_LABELS;
 
   private readonly referenceCell =
     viewChild.required<TemplateRef<{ $implicit: AssistanceRequest }>>('referenceCell');
@@ -264,6 +269,7 @@ export class RequestListPage {
     () =>
       (this.filter().search ?? '').length > 0 ||
       this.filter().status !== undefined ||
+      this.filter().stage !== undefined ||
       this.filter().barangayId !== undefined ||
       this.filter().assignedTo !== undefined ||
       this.filter().openOnly === true ||
@@ -342,8 +348,11 @@ export class RequestListPage {
     );
   }
 
+  /** A stage and a status are one choice: picking either lets the other go (DL-299). */
   protected onStatus(event: Event): void {
-    this.patch({ status: (event.target as HTMLSelectElement).value || null });
+    const value = (event.target as HTMLSelectElement).value;
+    const stage = value.startsWith('stage:') ? value.slice('stage:'.length) : null;
+    this.patch({ stage, status: stage === null ? value || null : null });
   }
 
   protected onBarangay(event: Event): void {
@@ -432,6 +441,7 @@ export function readRequestQuery(params: ParamReader): {
   const filter: {
     search?: string;
     status?: AssistanceRequestStatus;
+    stage?: AssistanceStage;
     barangayId?: BarangayId;
     assignedTo?: StaffUserId;
     openOnly?: boolean;
@@ -446,6 +456,11 @@ export function readRequestQuery(params: ParamReader): {
   const status = params.get('status');
   if (status && (STATUSES as readonly string[]).includes(status)) {
     filter.status = status as AssistanceRequestStatus;
+  }
+  // A stage only when no single status is asked for: the two are one choice (DL-299).
+  const stage = ASSISTANCE_STAGE_ORDER.find((value) => value === params.get('stage'));
+  if (stage !== undefined && filter.status === undefined) {
+    filter.stage = stage;
   }
   const assigned = params.get('assigned')?.trim();
   if (assigned) {

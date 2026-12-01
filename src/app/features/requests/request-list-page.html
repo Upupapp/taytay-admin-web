@@ -93,12 +93,24 @@
     <label class="field">
       <span class="field__label">{{ copy.status }}</span>
       <select class="field__input field__input--pill" (change)="onStatus($event)">
-        <option value="" [selected]="!filter().status">{{ copy.allStatuses }}</option>
-        @for (status of statuses; track status) {
-          <option [value]="status" [selected]="filter().status === status">
-            {{ statusCatalog[status].label }}
-          </option>
-        }
+        <option value="" [selected]="!filter().status && !filter().stage">
+          {{ copy.allStatuses }}
+        </option>
+        <!-- A stage is several statuses, as the dashboard counts them (DL-299). -->
+        <optgroup [label]="copy.stageGroup">
+          @for (stage of stages; track stage) {
+            <option [value]="'stage:' + stage" [selected]="filter().stage === stage">
+              {{ stageLabels[stage] }}
+            </option>
+          }
+        </optgroup>
+        <optgroup [label]="copy.statusGroup">
+          @for (status of statuses; track status) {
+            <option [value]="status" [selected]="filter().status === status">
+              {{ statusCatalog[status].label }}
+            </option>
+          }
+        </optgroup>
       </select>
     </label>
 

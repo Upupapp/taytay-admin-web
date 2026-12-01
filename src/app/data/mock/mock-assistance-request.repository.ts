@@ -3,6 +3,7 @@ import { concat, filter, of, Observable, throwError } from 'rxjs';
 
 import {
   ACCESS_CONTEXT,
+  ASSISTANCE_STAGES,
   ASSIGNMENT_NEEDS_REASON,
   PROTECTED_FILE_REFUSAL,
   PROTECTED_WRITE_REFUSAL,
@@ -170,6 +171,9 @@ export class MockAssistanceRequestRepository implements AssistanceRequestReposit
         return false;
       }
       if (filter.status && request.status !== filter.status) {
+        return false;
+      }
+      if (filter.stage && !ASSISTANCE_STAGES[filter.stage].includes(request.status)) {
         return false;
       }
       if (filter.programId && request.programId !== filter.programId) {

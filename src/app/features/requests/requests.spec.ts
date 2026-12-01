@@ -185,6 +185,14 @@ describe('the request list filter lives in the URL', () => {
     expect(query.filter).toEqual({ search: 'medical', status: 'endorsed', openOnly: true });
   });
 
+  it('reads a dashboard stage, and lets a single status win over it (DL-299)', () => {
+    expect(readRequestQuery(params({ stage: 'approved' })).filter).toEqual({ stage: 'approved' });
+    expect(readRequestQuery(params({ stage: 'approved', status: 'endorsed' })).filter).toEqual({
+      status: 'endorsed',
+    });
+    expect(readRequestQuery(params({ stage: 'limbo' })).filter).toEqual({});
+  });
+
   it('degrades junk rather than failing', () => {
     expect(readRequestQuery(params({ status: 'pondering' })).filter).toEqual({});
   });

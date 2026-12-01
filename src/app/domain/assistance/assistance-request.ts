@@ -687,9 +687,49 @@ export interface RequestApplicant {
  * `status: 'draft'` lists unfinished intakes and only those; any other filter lists filed
  * requests only. A draft is not a request, and is never counted among them (`DL-63`, `DL-177`).
  */
+/**
+ * Where a filed request stands, in five words the dashboard counts by and the request list filters
+ * by (DL-298, DL-299). Every filed status is in exactly one stage, so the stages add up to the
+ * requests by status. A draft is in none: it is not filed.
+ */
+export type AssistanceStage = 'review' | 'returned' | 'approved' | 'released' | 'closed';
+
+export const ASSISTANCE_STAGES: Readonly<
+  Record<AssistanceStage, readonly AssistanceRequestStatus[]>
+> = {
+  review: ['submitted', 'intake-review', 'assessment', 'endorsed'],
+  returned: ['returned'],
+  approved: ['approved', 'scheduled'],
+  released: ['released', 'completed'],
+  closed: ['rejected', 'cancelled', 'expired'],
+};
+
+export const ASSISTANCE_STAGE_ORDER: readonly AssistanceStage[] = [
+  'review',
+  'returned',
+  'approved',
+  'released',
+  'closed',
+];
+
+export const ASSISTANCE_STAGE_LABELS: Readonly<Record<AssistanceStage, string>> = {
+  review: 'Under review',
+  returned: 'Returned',
+  approved: 'Approved',
+  released: 'Released',
+  closed: 'Closed',
+};
+
+/** The stage a filed status is in; `null` for a draft. */
+export function stageOf(status: AssistanceRequestStatus): AssistanceStage | null {
+  return ASSISTANCE_STAGE_ORDER.find((stage) => ASSISTANCE_STAGES[stage].includes(status)) ?? null;
+}
+
 export interface AssistanceRequestFilter {
   readonly search?: string;
   readonly status?: AssistanceRequestStatus;
+  /** Any status of one stage (DL-299); not with `status`. */
+  readonly stage?: AssistanceStage;
   readonly programId?: ProgramId;
   readonly barangayId?: BarangayId;
   readonly assignedTo?: StaffUserId;

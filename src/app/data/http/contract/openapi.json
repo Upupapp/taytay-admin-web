@@ -4979,6 +4979,16 @@
             }
           },
           {
+            "name": "statuses",
+            "in": "query",
+            "description": "Any of several filed statuses, comma-separated (e.g. submitted,intake-review,assessment,endorsed), so a stage on the console's dashboard opens the requests it counted. Never draft; not with status (422).",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^[a-z-]+(,[a-z-]+)*$"
+            }
+          },
+          {
             "name": "program_id",
             "in": "query",
             "schema": {

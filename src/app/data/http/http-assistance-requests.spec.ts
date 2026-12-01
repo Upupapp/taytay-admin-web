@@ -208,6 +208,20 @@ describe('assistance requests over the API (DL-177, DL-178)', () => {
       ).rejects.toThrow(/two characters of a control number/);
     });
 
+    it('sends a stage as the statuses it holds, one list the server counts (DL-299)', async () => {
+      const page = firstValueFrom(
+        requests.list({ stage: 'review' }, { limit: 20, cursor: null }),
+      );
+      barangays();
+      const request = http.expectOne((r) => r.url === REQUESTS);
+      expect(request.request.params.get('statuses')).toBe(
+        'submitted,intake-review,assessment,endorsed',
+      );
+      expect(request.request.params.has('status')).toBe(false);
+      request.flush(OFFICE_REQUESTS_PAGE);
+      await page;
+    });
+
     it('refuses a request it cannot read rather than leave it out', async () => {
       const page = firstValueFrom(requests.list({}, { limit: 20, cursor: null }));
       barangays();

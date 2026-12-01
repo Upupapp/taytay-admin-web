@@ -903,6 +903,15 @@ describe('Dashboard — assistance at a glance (DL-298)', () => {
     ].map((node) => Number((node.textContent ?? '').replace(/,/g, '')));
     const sum = (list: readonly number[]) => list.reduce((total, n) => total + n, 0);
     expect(sum(values)).toBe(sum(byStatus));
+    // Each stage opens the requests it counted (DL-299).
+    const links = [...(stageStrip?.querySelectorAll<HTMLAnchorElement>('a.kpi-strip__cell') ?? [])];
+    expect(links.map((link) => new URL(link.href).searchParams.get('stage'))).toEqual([
+      'review',
+      'returned',
+      'approved',
+      'released',
+      'closed',
+    ]);
     expect(values.reduce((a, b) => a + b, 0)).toBeGreaterThan(0);
   });
 

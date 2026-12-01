@@ -1,6 +1,7 @@
 import type {
   AccountVerificationStatus,
   AssistanceRequestStatus,
+  AssistanceStage,
   AttentionKind,
   BarangayId,
   DashboardFilter,
@@ -40,6 +41,11 @@ export function requestsDrillDown(
   extra: Readonly<Record<string, string>> = {},
 ): DrillDown {
   return { route: '/assistance-requests', queryParams: { ...base(filter), ...extra } };
+}
+
+/** One stage of "Applications by stage": the requests in any of its statuses (DL-299). */
+export function stageDrillDown(filter: DashboardFilter, stage: AssistanceStage): DrillDown {
+  return requestsDrillDown(filter, { stage });
 }
 
 export function statusDrillDown(
