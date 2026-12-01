@@ -12649,3 +12649,13 @@ Category select (label visually hidden) on the right — on a solid band the ful
 body. The "Showing n of m" count is said to a screen reader only, since the tabs' counts show it;
 "More filters" is gone, the footer's "See all notifications" being the way to the page's search and
 date filters.
+
+### DL-297 — A stacked breakdown's bars run the card's full width (2026-12-01)
+
+**Decision.** After `DL-295` the dashboard's breakdowns (requests by status and by barangay, released
+by programme type) still drew their bars short of the card's right edge: the value column's heading
+("REQUESTS", "AMOUNT") kept its column standing, empty but as wide as the heading. In the stacked
+layout that heading is now drawn at the end of the label column's heading, over the figures it
+names, and the real heading cell is visually hidden like the value cells (`aria-hidden` copy, so a
+screen reader reads each heading once). The bars and figures now end on the card's own edge. A long
+figure ("₱345,000.00 and 2 releases of goods") wraps on itself rather than squeezing its label.

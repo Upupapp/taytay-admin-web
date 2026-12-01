@@ -71,7 +71,19 @@ export function summaryAfterCaption(caption: string, summary: string): string {
       </caption>
       <thead>
         <tr>
-          <th scope="col">{{ labelHeader() }}</th>
+          <th scope="col">
+            @if (stacked) {
+              <!-- The value column's heading drawn at the label's heading's end, over the figures it
+                   names, so the bars run the card's full width (DL-297). The real heading beside it
+                   stays for a screen reader; this copy is not read. -->
+              <span class="chart__head-row">
+                <span>{{ labelHeader() }}</span>
+                <span aria-hidden="true">{{ valueHeader() }}</span>
+              </span>
+            } @else {
+              {{ labelHeader() }}
+            }
+          </th>
           <th scope="col" class="chart__value-header">{{ valueHeader() }}</th>
         </tr>
       </thead>

@@ -182,7 +182,7 @@
      so every figure lines up on one edge and sits level with its own label (DL-295). It used to
      be a second column, beside the bar and between two lines, and read as floating. */
   .chart__label-row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
     gap: 6px var(--space-3);
   }
 
@@ -197,10 +197,21 @@
     font-variant-numeric: tabular-nums;
     line-height: 24px;
     text-align: end;
-    white-space: nowrap;
+    /* A long figure ("₱345,000.00 and 2 releases of goods") wraps on itself rather than squeezing
+       its label to nothing. */
+    text-wrap: balance;
+  }
+
+  .chart__head-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
   }
 
   /* The cell stays for a screen reader's table navigation; the figure above is its drawing. */
+  /* Both value cells, the heading too: a column left standing, however empty, kept the bars short
+     of the card's edge by its heading's width (DL-297). */
+  .chart th.chart__value-header,
   .chart td.chart__value {
     position: absolute;
     inline-size: 1px;
@@ -277,5 +288,5 @@
 
 /* Quiet and stacked together: the quiet caption, each label on its own line above a thin bar. */
 :host(.chart-table--quiet.chart-table--stacked) .chart__label-row {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
 }
